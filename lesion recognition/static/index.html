@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌶️ 辣椒病害智能诊断系统</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <span class="logo">🌶️</span>
+                <span class="title">辣椒病害智能诊断系统</span>
+            </div>
+            <div class="nav-links">
+                <a href="#home" class="active">首页</a>
+                <a href="#about">关于</a>
+                <a href="#stats" id="statsLink">统计</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="main-content">
+        <div class="container">
+            <!-- 介绍卡片 -->
+            <div class="intro-card">
+                <h1>🔬 AI驱动的病害诊断与精准施药决策</h1>
+                <p class="subtitle">基于YOLOv8深度学习模型，提供准确的病害识别和个性化施药方案</p>
+                <div class="features">
+                    <div class="feature">
+                        <span class="icon">⚡</span>
+                        <span>秒级响应</span>
+                    </div>
+                    <div class="feature">
+                        <span class="icon">🎯</span>
+                        <span>95%+准确率</span>
+                    </div>
+                    <div class="feature">
+                        <span class="icon">💊</span>
+                        <span>智能施药</span>
+                    </div>
+                    <div class="feature">
+                        <span class="icon">📊</span>
+                        <span>效果预测</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 上传区域 -->
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-content">
+                        <span class="upload-icon">📁</span>
+                        <p class="upload-text">点击上传或拖拽图像到此处</p>
+                        <p class="upload-hint">支持 JPG、PNG 格式</p>
+                        <input type="file" id="imageInput" accept="image/*" hidden>
+                        <button class="btn btn-primary" id="uploadBtn">选择图像</button>
+                    </div>
+                </div>
+
+                <!-- 图像预览 -->
+                <div class="preview-section" id="previewSection" style="display: none;">
+                    <div class="preview-card">
+                        <h3>原始图像</h3>
+                        <img id="previewImage" alt="预览图像">
+                        <button class="btn btn-primary" id="diagnoseBtn">
+                            <span class="btn-icon">🔬</span> 开始诊断
+                        </button>
+                        <button class="btn btn-secondary" id="resetBtn">重新上传</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 加载动画 -->
+            <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+                <div class="loading-content">
+                    <div class="spinner"></div>
+                    <p>正在分析图像...</p>
+                    <p class="loading-detail">AI模型正在工作中</p>
+                </div>
+            </div>
+
+            <!-- 结果展示区 -->
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <!-- 检测结果图像 -->
+                <div class="result-image-card">
+                    <h2>📸 检测结果</h2>
+                    <img id="resultImage" alt="检测结果">
+                    <div style="margin-top: 20px; text-align: center;">
+                        <button class="btn btn-primary" id="redetectBtn">
+                            <span class="btn-icon">🔄</span> 检测新图像
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 诊断报告 -->
+                <div class="report-card">
+                    <h2>📋 诊断报告</h2>
+                    
+                    <!-- 概览 -->
+                    <div class="report-overview" id="reportOverview">
+                        <div class="stat-item">
+                            <span class="stat-label">检测到病害</span>
+                            <span class="stat-value" id="totalDetections">0</span>
+                            <span class="stat-unit">处</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">预估成本</span>
+                            <span class="stat-value" id="totalCost">0</span>
+                            <span class="stat-unit">元/亩</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">效果评分</span>
+                            <span class="stat-value" id="effectScore">0</span>
+                            <span class="stat-unit">分</span>
+                        </div>
+                    </div>
+
+                    <!-- 病害详情 -->
+                    <div class="disease-details" id="diseaseDetails"></div>
+
+                    <!-- 施药建议 -->
+                    <div class="recommendation-section" id="recommendationSection"></div>
+                </div>
+            </div>
+
+            <!-- 示例图像 -->
+            <div class="examples-section" id="examplesSection">
+                <h2>📸 示例图像</h2>
+                <p class="section-hint">点击下方示例图像快速测试系统</p>
+                <div class="examples-grid" id="examplesGrid">
+                    <div class="loading-examples">加载示例图像中...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <p>🌟 辣椒病害智能诊断系统 v2.0</p>
+            <p>Powered by YOLOv8 + Machine Learning | 2025</p>
+            <p class="footer-links">
+                <a href="#">使用文档</a> | 
+                <a href="#">技术支持</a> | 
+                <a href="#">联系我们</a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- 统计弹窗 -->
+    <div class="modal" id="statsModal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close" id="modalClose">&times;</span>
+            <h2>📊 系统统计信息</h2>
+            <div id="statsContent" class="stats-content">
+                <div class="loading-stats">加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

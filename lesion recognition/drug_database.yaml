@@ -1,0 +1,90 @@
+drugs:
+  - name: 多菌灵
+    active_ingredient: 多菌灵
+    concentration: 50.0
+    unit_price: 0.8
+    target_diseases:
+      - 桦倒病斑
+      - 辣椒桦倒病
+      - 立枯病斑
+      - 辣椒立枯病
+      - 褐斑病
+    max_dosage: 2.0
+    min_dosage: 1.0
+    compatibility:
+      - 代森锰锌
+      - 百菌清
+
+  - name: 代森锰锌
+    active_ingredient: 代森锰锌
+    concentration: 80.0
+    unit_price: 0.6
+    target_diseases:
+      - 褐斑
+      - 褐斑病
+      - 辣椒褐腐病
+      - 霉腐病斑
+    max_dosage: 2.5
+    min_dosage: 1.5
+    compatibility:
+      - 多菌灵
+      - 百菌清
+
+  - name: 百菌清
+    active_ingredient: 百菌清
+    concentration: 75.0
+    unit_price: 1.2
+    target_diseases:
+      - 白粉病斑
+      - 辣椒白粉病
+      - 霉腐病斑
+      - 辣椒霉腐病
+    max_dosage: 2.0
+    min_dosage: 1.0
+    compatibility:
+      - 多菌灵
+      - 代森锰锌
+
+  - name: 链霉素
+    active_ingredient: 硫酸链霉素
+    concentration: 72.0
+    unit_price: 2.5
+    target_diseases:
+      - 疮疬病斑
+      - 辣椒疮疝病
+      - 细菌病斑
+      - 软腐病斑
+      - 辣椒软腐病
+    max_dosage: 1.5
+    min_dosage: 0.8
+    compatibility:
+      - 铜制剂
+
+  - name: 氢氧化铜
+    active_ingredient: 氢氧化铜
+    concentration: 77.0
+    unit_price: 1.8
+    target_diseases:
+      - 细菌病斑
+      - 辣椒脐隔病
+      - 软腐病斑
+      - 辣椒软腐病
+    max_dosage: 2.0
+    min_dosage: 1.2
+    compatibility:
+      - 链霉素
+
+  - name: 磷酸二氢钾
+    active_ingredient: 磷酸二氢钾
+    concentration: 99.0
+    unit_price: 0.5
+    target_diseases:
+      - 紫斑病斑
+      - 辣椒紫斑病
+    max_dosage: 3.0
+    min_dosage: 2.0
+    compatibility:
+      - 多菌灵
+      - 代森锰锌
+      - 百菌清
+

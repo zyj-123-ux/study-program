@@ -1,0 +1,312 @@
+# ═══════════════════════════════════════════════════════════
+# 施药决策ML模型配置文件
+# Decision-Making ML Model Configuration
+# ═══════════════════════════════════════════════════════════
+
+# 模型架构
+model:
+  name: "DecisionMLModel"
+  type: "regression"  # regression 或 classification
+  version: "1.0"
+  
+  # 模型结构配置
+  architecture:
+    input_features: 8  # 输入特征数量
+    hidden_layers: [64, 128, 64, 32]  # 隐藏层结构
+    output_features: 5  # 输出特征数量
+    dropout: 0.3
+    activation: "relu"
+    
+  # 输出参数
+  outputs:
+    - name: "药剂A剂量"
+      unit: "ml/亩"
+      range: [0, 500]
+    - name: "药剂B剂量"
+      unit: "ml/亩"
+      range: [0, 300]
+    - name: "药剂C剂量"
+      unit: "ml/亩"
+      range: [0, 200]
+    - name: "总施药量"
+      unit: "ml/亩"
+      range: [0, 1000]
+    - name: "预期效果"
+      unit: "分数"
+      range: [0, 100]
+
+# 输入特征定义
+input_features:
+  # 来自YOLOv8模型1的输出
+  from_yolo:
+    - name: "病害类型编码"
+      type: "categorical"
+      encoding: "one-hot"
+      categories: 21
+      
+    - name: "检测置信度"
+      type: "numerical"
+      range: [0, 1]
+      
+    - name: "病斑数量"
+      type: "numerical"
+      range: [0, 100]
+      
+    - name: "病斑总面积占比"
+      type: "numerical"
+      range: [0, 1]
+      
+    - name: "平均病斑大小"
+      type: "numerical"
+      range: [0, 10000]
+      
+  # 环境和作物信息
+  environmental:
+    - name: "作物生长期"
+      type: "categorical"
+      categories: ["苗期", "生长期", "开花期", "结果期"]
+      encoding: "label"
+      
+    - name: "温度"
+      type: "numerical"
+      range: [10, 40]
+      unit: "℃"
+      
+    - name: "湿度"
+      type: "numerical"
+      range: [30, 100]
+      unit: "%"
+
+# 训练配置
+training:
+  # 数据集
+  dataset:
+    train_ratio: 0.7
+    val_ratio: 0.15
+    test_ratio: 0.15
+    
+  # 优化器配置
+  optimizer:
+    type: "adam"
+    learning_rate: 0.001
+    weight_decay: 0.0001
+    
+  # 训练参数
+  parameters:
+    epochs: 200
+    batch_size: 32
+    early_stopping:
+      patience: 20
+      min_delta: 0.001
+    
+  # 学习率调度
+  lr_scheduler:
+    type: "ReduceLROnPlateau"
+    factor: 0.5
+    patience: 10
+    min_lr: 0.00001
+    
+  # 损失函数
+  loss:
+    type: "mse"  # Mean Squared Error for regression
+    weights: [1.0, 1.0, 1.0, 1.0, 2.0]  # 效果预测权重更高
+
+# 专家知识规则库（用于混合决策）
+expert_rules:
+  # 病害-药剂映射（基础规则）
+  disease_drug_mapping:
+    辣椒疮疝病:
+      primary_drug: "药剂A"
+      secondary_drug: "药剂B"
+      base_dosage: 300
+      severity_multiplier: 1.5
+      
+    辣椒白粉病:
+      primary_drug: "药剂B"
+      secondary_drug: "药剂C"
+      base_dosage: 200
+      severity_multiplier: 1.3
+      
+    辣椒褐腐病:
+      primary_drug: "药剂A"
+      secondary_drug: "药剂C"
+      base_dosage: 250
+      severity_multiplier: 1.4
+      
+    辣椒软腐病:
+      primary_drug: "药剂C"
+      secondary_drug: "药剂A"
+      base_dosage: 280
+      severity_multiplier: 1.6
+      
+    辣椒霉腐病:
+      primary_drug: "药剂B"
+      secondary_drug: "药剂C"
+      base_dosage: 220
+      severity_multiplier: 1.4
+  
+  # 严重程度调整系数
+  severity_adjustment:
+    轻微: 
+      factor: 0.6
+      description: "病斑面积 < 5%"
+    中等:
+      factor: 1.0
+      description: "病斑面积 5-20%"
+    严重:
+      factor: 1.5
+      description: "病斑面积 > 20%"
+  
+  # 环境条件调整
+  environmental_adjustment:
+    temperature:
+      optimal_range: [20, 28]
+      cold_factor: 0.8  # 低温时减量
+      hot_factor: 1.2   # 高温时增量
+      
+    humidity:
+      optimal_range: [60, 80]
+      dry_factor: 1.1   # 干燥时增量
+      wet_factor: 0.9   # 潮湿时减量
+  
+  # 生长期调整
+  growth_stage_adjustment:
+    苗期: 
+      factor: 0.7
+      safety_priority: "high"
+    生长期:
+      factor: 1.0
+      safety_priority: "medium"
+    开花期:
+      factor: 0.8
+      safety_priority: "high"
+    结果期:
+      factor: 0.9
+      safety_priority: "high"
+
+# 效果预测模型参数
+efficacy_prediction:
+  # 预测因子
+  factors:
+    - name: "药剂配方匹配度"
+      weight: 0.3
+    - name: "剂量适宜性"
+      weight: 0.25
+    - name: "施药时机"
+      weight: 0.2
+    - name: "病害严重程度"
+      weight: 0.15
+    - name: "环境条件"
+      weight: 0.1
+  
+  # 预期效果评分标准
+  scoring:
+    优秀: [85, 100]  # 防治率 > 85%
+    良好: [70, 85]   # 防治率 70-85%
+    一般: [50, 70]   # 防治率 50-70%
+    较差: [0, 50]    # 防治率 < 50%
+
+# 安全约束
+safety_constraints:
+  # 最大施药量限制
+  max_dosage:
+    单次总量: 1000  # ml/亩
+    单一药剂: 500   # ml/亩
+    
+  # 安全间隔期
+  safety_interval:
+    采收前: 7  # 天
+    重复施药: 5  # 天
+    
+  # 配伍禁忌（哪些药剂不能同时使用）
+  incompatibility:
+    - ["药剂A", "药剂C"]  # 示例：不能同时使用
+  
+  # 特殊时期禁用
+  restricted_periods:
+    - stage: "开花期"
+      restricted_drugs: ["药剂C"]
+      reason: "影响授粉"
+
+# 成本效益计算
+cost_benefit:
+  # 药剂成本（元/ml）
+  drug_costs:
+    药剂A: 0.08
+    药剂B: 0.12
+    药剂C: 0.15
+    
+  # 效益估算（元/亩）
+  benefits:
+    病害防治: 500   # 避免的损失
+    产量提升: 300   # 预期增产
+    品质改善: 200   # 品质提升价值
+    
+  # ROI计算
+  roi_threshold: 3.0  # 投资回报率阈值
+
+# 模型评估指标
+evaluation_metrics:
+  - name: "MAE"
+    description: "平均绝对误差"
+    target: "< 20"
+    
+  - name: "RMSE"
+    description: "均方根误差"
+    target: "< 30"
+    
+  - name: "R²"
+    description: "决定系数"
+    target: "> 0.85"
+    
+  - name: "准确率"
+    description: "推荐方案采纳率"
+    target: "> 80%"
+
+# 输出格式
+output_format:
+  # JSON格式输出
+  json_structure:
+    施药方案:
+      - 药剂名称: "string"
+      - 剂量: "float"
+      - 单位: "ml/亩"
+      - 施药方式: "string"
+      - 施药时间: "string"
+    
+    预期效果:
+      防治率: "float"
+      复发率: "float"
+      产量影响: "float"
+      恢复天数: "int"
+    
+    成本分析:
+      药剂成本: "float"
+      预期收益: "float"
+      投资回报率: "float"
+    
+    注意事项:
+      - "string"
+
+# 模型保存路径
+paths:
+  model_save_dir: "runs/decision/"
+  checkpoint_dir: "runs/decision/checkpoints/"
+  logs_dir: "logs/decision/"
+  dataset_dir: "decision_dataset/"
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  save_to_file: true
+  log_file: "logs/decision/decision_model.log"
+
+# 版本信息
+version_info:
+  config_version: "1.0.0"
+  created_date: "2025-10-25"
+  last_modified: "2025-10-25"
+  author: "Lesion Recognition Team"
+  description: "辣椒病害施药决策ML模型配置文件"
+
