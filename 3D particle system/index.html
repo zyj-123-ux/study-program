@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 粒子系统 - 手势交互</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Import Map for Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <!-- MediaPipe Hands -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+    <div id="container"></div>
+    <video id="input-video" style="display: none;"></video>
+    <div id="loading">加载中...</div>
+    <div id="instructions">
+        <p>🖐 张开/握拳: 控制扩散/收缩</p>
+        <p>✌️ 识别手势: <span id="gesture-display">无</span></p>
+        <p>🔢 识别数字: <span id="finger-count-display">0</span></p>
+        <hr>
+        <p>☝️ 手势1: 新年快乐</p>
+        <p>✌️ 手势2: 上岸</p>
+        <p>👌 手势3: 风禾尽起</p>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
